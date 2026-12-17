@@ -62,7 +62,8 @@ function profileOptions(
 ): vscode.TerminalOptions {
   const shellPath = userShell();
   const options: vscode.TerminalOptions = {
-    name: path.basename(shellPath),
+    // No `name`: a name set by an extension pins the tab title, so titles set by
+    // programs (e.g. Claude Code's status via OSC 0) would no longer show.
     shellPath,
     // Same as VS Code's built-in macOS profiles: terminals start login shells.
     shellArgs: process.platform === 'darwin' ? ['-l'] : undefined,
