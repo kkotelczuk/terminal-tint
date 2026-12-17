@@ -1,0 +1,41 @@
+# Publishes when a version tag (v1.2.3) is pushed.
+# VS Code Marketplace: Trusted Publishing (GitHub OIDC) — no token stored here.
+#   Set up once at https://marketplace.visualstudio.com/manage → publisher kkotelczuk
+#   → Trusted Publishing → Create: owner kkotelczuk, repository terminal-tint,
+#   workflow publish.yml, environment "release".
+# Open VSX: repository secret OPEN_VSX_TOKEN.
+name: Publish
+
+on:
+  push:
+    tags: ['v*']
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y zsh
+      - run: npm ci
+      - run: npm test
+      - name: Check tag matches package.json version
+        run: test "v$(node -p 'require("./package.json").version')" = "$GITHUB_REF_NAME"
+      - run: npx vsce package --out terminal-tint.vsix
+      - name: Publish to VS Code Marketplace
+        run: npx vsce publish --oidc --packagePath terminal-tint.vsix
+      - name: Publish to Open VSX
+        run: npx ovsx publish terminal-tint.vsix --pat "$OVSX_PAT"
+        env:
+          OVSX_PAT: ${{ secrets.OPEN_VSX_TOKEN }}
+      - name: Attach .vsix to a GitHub release
+        run: gh release create "$GITHUB_REF_NAME" terminal-tint.vsix --generate-notes
+        env:
+          GH_TOKEN: ${{ github.token }}

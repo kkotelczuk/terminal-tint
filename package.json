@@ -1,0 +1,182 @@
+{
+  "name": "terminal-tint",
+  "displayName": "Terminal Tint",
+  "description": "Gives every new terminal its own subtle background tint and a matching tab icon color, based on the Bluloco palette. Works in dark and light themes; text colors stay untouched.",
+  "version": "0.1.0",
+  "publisher": "kkotelczuk",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kkotelczuk/terminal-tint.git"
+  },
+  "bugs": {
+    "url": "https://github.com/kkotelczuk/terminal-tint/issues"
+  },
+  "homepage": "https://github.com/kkotelczuk/terminal-tint#readme",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Themes",
+    "Other"
+  ],
+  "keywords": [
+    "terminal",
+    "color",
+    "tint",
+    "background",
+    "bluloco",
+    "tabs"
+  ],
+  "main": "./out/extension.js",
+  "activationEvents": [
+    "onStartupFinished",
+    "onTerminalProfile:terminalTint.profile"
+  ],
+  "contributes": {
+    "terminal": {
+      "profiles": [
+        {
+          "id": "terminalTint.profile",
+          "title": "Terminal Tint",
+          "icon": "terminal"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "terminalTint.setUp",
+        "title": "Set Up",
+        "category": "Terminal Tint"
+      },
+      {
+        "command": "terminalTint.undoSetUp",
+        "title": "Undo Set Up",
+        "category": "Terminal Tint"
+      }
+    ],
+    "configuration": {
+      "title": "Terminal Tint",
+      "properties": {
+        "terminalTint.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Tint new terminals. When off, open tinted terminals return to the theme background at their next prompt."
+        },
+        "terminalTint.intensity": {
+          "type": "string",
+          "enum": [
+            "subtle",
+            "medium"
+          ],
+          "enumDescriptions": [
+            "Barely there: noticeable when terminals sit side by side.",
+            "Clear but calm: you can tell at a glance which terminal is which."
+          ],
+          "default": "medium",
+          "description": "How strongly the background is tinted."
+        }
+      }
+    },
+    "colors": [
+      {
+        "id": "terminalTint.blue",
+        "description": "Tab icon color of terminals with the Blue tint.",
+        "defaults": {
+          "dark": "#3375fe",
+          "light": "#275fe4",
+          "highContrast": "#3375fe",
+          "highContrastLight": "#275fe4"
+        }
+      },
+      {
+        "id": "terminalTint.green",
+        "description": "Tab icon color of terminals with the Green tint.",
+        "defaults": {
+          "dark": "#3fc56b",
+          "light": "#23974a",
+          "highContrast": "#3fc56b",
+          "highContrastLight": "#23974a"
+        }
+      },
+      {
+        "id": "terminalTint.pink",
+        "description": "Tab icon color of terminals with the Pink tint.",
+        "defaults": {
+          "dark": "#ff78f8",
+          "light": "#ce33c0",
+          "highContrast": "#ff78f8",
+          "highContrastLight": "#ce33c0"
+        }
+      },
+      {
+        "id": "terminalTint.yellow",
+        "description": "Tab icon color of terminals with the Yellow tint.",
+        "defaults": {
+          "dark": "#f9c859",
+          "light": "#c5a332",
+          "highContrast": "#f9c859",
+          "highContrastLight": "#c5a332"
+        }
+      },
+      {
+        "id": "terminalTint.purple",
+        "description": "Tab icon color of terminals with the Purple tint.",
+        "defaults": {
+          "dark": "#9f7efe",
+          "light": "#823ff1",
+          "highContrast": "#9f7efe",
+          "highContrastLight": "#823ff1"
+        }
+      },
+      {
+        "id": "terminalTint.cyan",
+        "description": "Tab icon color of terminals with the Cyan tint.",
+        "defaults": {
+          "dark": "#5fb9bc",
+          "light": "#26608c",
+          "highContrast": "#5fb9bc",
+          "highContrastLight": "#26608c"
+        }
+      },
+      {
+        "id": "terminalTint.red",
+        "description": "Tab icon color of terminals with the Red tint.",
+        "defaults": {
+          "dark": "#ff6480",
+          "light": "#d52753",
+          "highContrast": "#ff6480",
+          "highContrastLight": "#d52753"
+        }
+      },
+      {
+        "id": "terminalTint.orange",
+        "description": "Tab icon color of terminals with the Orange tint.",
+        "defaults": {
+          "dark": "#ff936a",
+          "light": "#df631c",
+          "highContrast": "#ff936a",
+          "highContrastLight": "#df631c"
+        }
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p .",
+    "watch": "tsc -watch -p .",
+    "test": "npm run compile && node --test test/*.test.js",
+    "package": "vsce package"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/vscode": "1.90.0",
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^5.9.3"
+  },
+  "icon": "images/icon.png",
+  "galleryBanner": {
+    "color": "#22252a",
+    "theme": "dark"
+  }
+}
