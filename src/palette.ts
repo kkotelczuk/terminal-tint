@@ -30,49 +30,34 @@ export const ACCENTS: readonly Accent[] = [
   { name: 'red', label: 'Red', dark: '#ff6480', light: '#d52753' },
 ];
 
-/** Bluloco `panel.background` — the effective terminal background (Bluloco sets no `terminal.background`). */
-export const BASE_BACKGROUND: Record<Kind, string> = {
-  dark: '#22252a',
-  light: '#e8e8e8',
-};
-
-/** VS Code's default terminal foreground per theme kind (Bluloco does not override it). */
+/** VS Code's default terminal foreground per theme kind, used by the contrast tests. */
 export const DEFAULT_FOREGROUND: Record<Kind, string> = {
   dark: '#cccccc',
   light: '#333333',
 };
 
 /**
- * A tint is the base background pulled toward the accent just far enough to sit
- * `distance` (RGB units) away from the base, at a fixed luminance relative to the
- * base. Every accent ends up equally visible, and because brightness barely moves,
- * text and ANSI colors keep almost exactly the contrast they have on the theme.
+ * A tint is the accent laid over the terminal's own background like a
+ * semi-transparent layer (`alpha`), with most of the resulting brightness change
+ * taken back out (only `keepLuminance` of it stays). The hue shifts, the
+ * brightness barely does, so the terminal blends with the theme and text keeps
+ * nearly all of its contrast.
  */
-export const TINT: Record<Kind, Record<Intensity, { distance: number; luminance: number }>> = {
-  dark: { subtle: { distance: 12, luminance: 1.08 }, medium: { distance: 18, luminance: 1.15 } },
-  light: { subtle: { distance: 12, luminance: 0.97 }, medium: { distance: 18, luminance: 0.94 } },
+export const TINT: Record<Intensity, { alpha: number; keepLuminance: number }> = {
+  subtle: { alpha: 0.06, keepLuminance: 0.3 },
+  medium: { alpha: 0.1, keepLuminance: 0.3 },
 };
 
 export function colorId(accent: Accent): string {
   return `terminalTint.${accent.name}`;
 }
 
-export function tintBackground(accent: Accent, kind: Kind, intensity: Intensity): string {
-  const base = BASE_BACKGROUND[kind];
-  const { distance: target, luminance: factor } = TINT[kind][intensity];
-  const targetLuminance = luminance(base) * factor;
-  const at = (amount: number) => withLuminance(mix(base, accent[kind], amount), targetLuminance);
-  let lo = 0;
-  let hi = 1;
-  for (let i = 0; i < 30; i++) {
-    const mid = (lo + hi) / 2;
-    if (distance(at(mid), base) < target) {
-      lo = mid;
-    } else {
-      hi = mid;
-    }
-  }
-  return at(hi);
+/** Tint `background` (the theme's terminal background) with `accent`. */
+export function tintBackground(accent: Accent, kind: Kind, intensity: Intensity, background: string): string {
+  const { alpha, keepLuminance } = TINT[intensity];
+  const layered = mix(background, accent[kind], alpha);
+  const base = luminance(background);
+  return withLuminance(layered, base + (luminance(layered) - base) * keepLuminance);
 }
 
 // ---------------------------------------------------------------------------

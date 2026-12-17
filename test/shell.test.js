@@ -30,8 +30,8 @@ function emit(shell, env, state) {
 for (const shell of Object.keys(SHELLS)) {
   test(`${shell}: emits OSC 11 with this terminal's tint`, { skip: !has(shell) }, () => {
     const green = ACCENTS.find((a) => a.name === 'green');
-    const out = emit(shell, { TERMINAL_TINT: 'green' }, stateFileContent('light', 'subtle'));
-    assert.equal(out, `\x1b]11;${tintBackground(green, 'light', 'subtle')}\x07`);
+    const out = emit(shell, { TERMINAL_TINT: 'green' }, stateFileContent('light', 'subtle', '#f8f8f8'));
+    assert.equal(out, `\x1b]11;${tintBackground(green, 'light', 'subtle', '#f8f8f8')}\x07`);
   });
 
   test(`${shell}: kind=off resets to the theme background`, { skip: !has(shell) }, () => {
@@ -39,7 +39,7 @@ for (const shell of Object.keys(SHELLS)) {
   });
 
   test(`${shell}: inert outside Terminal Tint terminals`, { skip: !has(shell) }, () => {
-    assert.equal(emit(shell, {}, stateFileContent('dark', 'medium')), '');
+    assert.equal(emit(shell, {}, stateFileContent('dark', 'medium', '#2e3440')), '');
   });
 
   test(`${shell}: ignores malformed values`, { skip: !has(shell) }, () => {

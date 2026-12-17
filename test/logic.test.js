@@ -18,13 +18,13 @@ test('pickNext cycles and skips colors in use', () => {
 });
 
 test('state file lists kind and one hex per accent', () => {
-  const lines = stateFileContent('dark', 'medium').trim().split('\n');
+  const lines = stateFileContent('dark', 'medium', '#2e3440').trim().split('\n');
   assert.equal(lines[0], 'kind=dark');
   assert.equal(lines.length, ACCENTS.length + 1);
   for (const line of lines.slice(1)) {
     assert.match(line, /^[a-z]+=#[0-9a-f]{6}$/);
   }
-  assert.equal(stateFileContent('off', 'medium'), 'kind=off\n');
+  assert.equal(stateFileContent('off', 'medium', ''), 'kind=off\n');
 });
 
 test('rc install is idempotent and uninstall restores the file', () => {

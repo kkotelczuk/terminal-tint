@@ -3,57 +3,62 @@ const assert = require('node:assert/strict');
 const p = require('../out/palette');
 const pkg = require('../package.json');
 
-// Bluloco terminal ANSI colors that carry meaning (errors, diffs, prompts).
+// Terminal backgrounds of real themes (and the extremes).
+const BACKGROUNDS = {
+  dark: { 'Bluloco Dark': '#22252a', Nord: '#2e3440', 'Dark Modern': '#181818', 'One Dark': '#282c34', 'Dracula': '#282a36', black: '#000000' },
+  light: { 'Bluloco Light': '#e8e8e8', 'Brackets Light Pro': '#f8f8f8', 'Solarized Light': '#fdf6e3', white: '#ffffff' },
+};
+const FOREGROUNDS = {
+  dark: ['#cccccc', '#d8dee9', '#abb2bf', '#f8f8f2'],
+  light: ['#333333', '#383a42', '#657b83', '#000000'],
+};
+// Bluloco ANSI colors that carry meaning (errors, diffs, prompts).
 const ANSI = {
   dark: ['#fc2f52', '#25a45c', '#ff936a', '#3375fe', '#9f7efe', '#4483aa', '#ff6480', '#3fc56b', '#f9c859', '#10b1fe', '#ff78f8', '#5fb9bc'],
   light: ['#d52753', '#23974a', '#df631c', '#275fe4', '#823ff1', '#26608c', '#ff637f', '#3cbc66', '#c5a332', '#0099e1', '#ce33c0', '#6d92ba'],
 };
 
 for (const kind of ['dark', 'light']) {
-  for (const intensity of ['subtle', 'medium']) {
-    const tints = p.ACCENTS.map((a) => p.tintBackground(a, kind, intensity));
+  for (const [theme, bg] of Object.entries(BACKGROUNDS[kind])) {
+    for (const intensity of ['subtle', 'medium']) {
+      const tints = p.ACCENTS.map((a) => p.tintBackground(a, kind, intensity, bg));
+      const label = `${theme}/${intensity}`;
 
-    test(`${kind}/${intensity}: text keeps >= 7:1 contrast`, () => {
-      for (const [i, bg] of tints.entries()) {
-        const ratio = p.contrast(bg, p.DEFAULT_FOREGROUND[kind]);
-        assert.ok(ratio >= 7, `${p.ACCENTS[i].name} ${bg}: ${ratio.toFixed(2)}`);
-      }
-    });
-
-    test(`${kind}/${intensity}: ANSI colors keep >= 90% of their contrast on the base`, () => {
-      for (const [i, bg] of tints.entries()) {
-        for (const fg of ANSI[kind]) {
-          const onTint = p.contrast(bg, fg);
-          const onBase = p.contrast(p.BASE_BACKGROUND[kind], fg);
-          assert.ok(onTint >= onBase * 0.9, `${fg} on ${p.ACCENTS[i].name} ${bg}: ${onTint.toFixed(2)} vs ${onBase.toFixed(2)}`);
+      test(`${label}: text and ANSI colors keep >= 90% of their contrast`, () => {
+        for (const [i, tint] of tints.entries()) {
+          for (const fg of [...FOREGROUNDS[kind], ...ANSI[kind]]) {
+            const kept = p.contrast(tint, fg) / p.contrast(bg, fg);
+            assert.ok(kept >= 0.9, `${p.ACCENTS[i].name} ${tint} with ${fg}: ${kept.toFixed(3)}`);
+          }
         }
-      }
-    });
+      });
 
-    test(`${kind}/${intensity}: tints are distinct and differ from the base`, () => {
-      const dist = (a, b) => {
-        const x = p.parseHex(a), y = p.parseHex(b);
-        return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
-      };
-      for (let i = 0; i < tints.length; i++) {
-        assert.ok(dist(tints[i], p.BASE_BACKGROUND[kind]) >= 8, `${p.ACCENTS[i].name} too close to base`);
-        for (let j = i + 1; j < tints.length; j++) {
-          assert.ok(dist(tints[i], tints[j]) >= 4, `${p.ACCENTS[i].name} vs ${p.ACCENTS[j].name}`);
+      test(`${label}: a gentle layer — visible but close to the theme background`, () => {
+        for (const [i, tint] of tints.entries()) {
+          const d = p.distance(tint, bg);
+          if (theme !== 'black') assert.ok(d >= 3, `${p.ACCENTS[i].name} invisible: ${d.toFixed(1)}`);
+          assert.ok(d <= 20, `${p.ACCENTS[i].name} too strong: ${d.toFixed(1)}`);
         }
+      });
+    }
+
+    test(`${theme}: medium is stronger than subtle`, () => {
+      for (const a of p.ACCENTS) {
+        assert.ok(p.distance(p.tintBackground(a, kind, 'medium', bg), bg) > p.distance(p.tintBackground(a, kind, 'subtle', bg), bg), a.name);
       }
     });
   }
 }
 
-test('medium is further from the base than subtle', () => {
-  const dist = (a, b) => {
-    const x = p.parseHex(a), y = p.parseHex(b);
-    return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]);
-  };
+test('neighbouring colors (assigned one after another) differ', () => {
   for (const kind of ['dark', 'light']) {
-    for (const a of p.ACCENTS) {
-      const base = p.BASE_BACKGROUND[kind];
-      assert.ok(dist(p.tintBackground(a, kind, 'medium'), base) > dist(p.tintBackground(a, kind, 'subtle'), base), `${kind} ${a.name}`);
+    for (const [theme, bg] of Object.entries(BACKGROUNDS[kind])) {
+      if (theme === 'black' || theme === 'white') continue;
+      const tints = p.ACCENTS.map((a) => p.tintBackground(a, kind, 'medium', bg));
+      for (let i = 0; i < tints.length; i++) {
+        const next = (i + 1) % tints.length;
+        assert.ok(p.distance(tints[i], tints[next]) >= 6, `${theme}: ${p.ACCENTS[i].name} -> ${p.ACCENTS[next].name}`);
+      }
     }
   }
 });
@@ -73,14 +78,4 @@ test('color math', () => {
   assert.equal(p.mix('#000000', '#ffffff', 0.5), '#808080');
   assert.equal(p.contrast('#000000', '#ffffff').toFixed(1), '21.0');
   assert.throws(() => p.parseHex('#fff'));
-});
-
-test('neighbouring colors (assigned one after another) are clearly different', () => {
-  for (const kind of ['dark', 'light']) {
-    const tints = p.ACCENTS.map((a) => p.tintBackground(a, kind, 'subtle'));
-    for (let i = 0; i < tints.length; i++) {
-      const next = (i + 1) % tints.length;
-      assert.ok(p.distance(tints[i], tints[next]) >= 12, `${kind}: ${p.ACCENTS[i].name} -> ${p.ACCENTS[next].name}`);
-    }
-  }
 });

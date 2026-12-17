@@ -27,15 +27,12 @@ Give every new VS Code terminal session its own subtle background tint, matched 
 
 ## Palette
 
-- 8 entries derived from Bluloco accents: blue, purple, pink, red, orange, yellow, green, cyan.
-- Background = base terminal background pulled toward the accent until it is a fixed RGB distance away (equal visibility for every accent), at a fixed luminance relative to the base (hue changes, brightness barely does).
-- Order: blue, orange, green, pink, cyan, yellow, purple, red — similar hues are never assigned one after another.
-  - Dark base: `#22252a` (Bluloco Dark `panel.background`; Bluloco defines no `terminal.background`).
-  - Light base: `#e8e8e8` (Bluloco Light `panel.background`).
-- Intensity setting: `subtle` (distance 12) | `medium` (distance 18, default).
-- Icon color = the accent itself (Bluloco Dark / Light ANSI values), readable on the tab list.
-- **Contrast requirement:** every background must keep ≥ 7:1 contrast with the default terminal foreground (dark `#cccccc`, light `#333333`; actual ≈ 9–10:1), and every Bluloco ANSI color must keep ≥ 90% of its contrast on the plain base (actual ≥ 94%). Enforced by unit tests over the whole palette × intensity × theme kind.
-- Text color is untouched. `terminal.integrated.minimumContrastRatio` is left at its default; the palette is designed so VS Code never needs to adjust foreground colors.
+- 8 accents from Bluloco Dark / Bluloco Light: blue, orange, green, pink, cyan, yellow, purple, red (in assignment order; similar hues are never neighbours).
+- **Base = the current theme's terminal background** (changed in 0.2.0 from a fixed Bluloco base, which clashed with other themes such as Nord). VS Code has no API for resolved theme colors, so the extension reads the active theme's JSON file (following `include`), applies `workbench.colorCustomizations` (global and `[Theme Name]`), and picks `terminal.background` → `panel.background` → `editor.background` → VS Code default. The active theme is `workbench.colorTheme`, or `preferredDark/LightColorTheme` when `window.autoDetectColorScheme` is on.
+- Tint = accent over the base at `alpha` (subtle 6%, medium 10%, default medium), then 70% of the brightness change removed, so the hue shifts but brightness barely moves.
+- Icon color = the accent itself.
+- **Contrast requirement:** on ten reference backgrounds (Bluloco, Nord, Dark/Light Modern, One Dark, Dracula, Brackets Light Pro, Solarized Light, pure black/white), every tint keeps ≥ 90% of the contrast of typical foregrounds and all Bluloco ANSI colors; tints stay within a gentle distance of the base. Enforced by unit tests.
+- Text color is untouched. `terminal.integrated.minimumContrastRatio` is left at its default.
 
 ## Settings (v1)
 
@@ -59,6 +56,7 @@ Not in v1: "change color of this terminal". The icon color cannot be changed aft
 
 ## Release
 
+- 0.2.0: overlay tints on the current theme background; terminal titles set by programs show again (the profile must not set `name`, which pins the tab title).
 - Name `terminal-tint`, display name "Terminal Tint", publisher `kkotelczuk` (extension id `kkotelczuk.terminal-tint`), MIT license, public repo.
 - Published to the VS Code Marketplace and Open VSX.
 - GitHub Actions publishes on a version tag.

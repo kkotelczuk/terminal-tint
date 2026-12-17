@@ -3,9 +3,10 @@ import * as os from 'os';
 import * as path from 'path';
 import * as vscode from 'vscode';
 import { isPlainDefaultShellOptions, pickNext } from './assign';
-import { ACCENTS, Intensity, colorId } from './palette';
+import { ACCENTS, Intensity, Kind, colorId } from './palette';
 import * as rc from './rc';
 import { StateKind, stateFileContent } from './state';
+import { Colors, activeThemeName, applyCustomizations, loadThemeColors, terminalBackground } from './theme';
 
 const PROFILE_ID = 'terminalTint.profile';
 const PROFILE_TITLE = 'Terminal Tint';
@@ -29,13 +30,26 @@ export function activate(context: vscode.ExtensionContext): void {
     fs.copyFileSync(context.asAbsolutePath(`shell/tint.${shell}`), scriptPath(storageDir, shell));
   }
 
-  const writeState = () => writeAtomic(statePath, stateFileContent(currentStateKind(), intensity()));
+  const writeState = () => {
+    const kind = currentStateKind();
+    const background = kind === 'off' ? '' : themeBackground(kind);
+    writeAtomic(statePath, stateFileContent(kind, intensity(), background));
+  };
   writeState();
 
+  const relevantSettings = [
+    'terminalTint',
+    'workbench.colorTheme',
+    'workbench.preferredDarkColorTheme',
+    'workbench.preferredLightColorTheme',
+    'workbench.colorCustomizations',
+    'window.autoDetectColorScheme',
+  ];
   context.subscriptions.push(
     vscode.window.onDidChangeActiveColorTheme(writeState),
+    vscode.extensions.onDidChange(writeState),
     vscode.workspace.onDidChangeConfiguration((e) => {
-      if (e.affectsConfiguration('terminalTint')) {
+      if (relevantSettings.some((s) => e.affectsConfiguration(s))) {
         writeState();
       }
     }),
@@ -266,6 +280,45 @@ function currentStateKind(): StateKind {
     default:
       return 'off'; // High-contrast themes are left untouched.
   }
+}
+
+/** The terminal background of the theme VS Code is showing; VS Code defaults if unknown. */
+function themeBackground(kind: Kind): string {
+  const workbench = vscode.workspace.getConfiguration('workbench');
+  const name = activeThemeName(
+    {
+      colorTheme: workbench.get<string>('colorTheme'),
+      autoDetectColorScheme: vscode.workspace.getConfiguration('window').get<boolean>('autoDetectColorScheme'),
+      preferredDarkColorTheme: workbench.get<string>('preferredDarkColorTheme'),
+      preferredLightColorTheme: workbench.get<string>('preferredLightColorTheme'),
+    },
+    kind
+  );
+  let colors: Colors = {};
+  const file = name ? findThemeFile(name) : undefined;
+  if (file) {
+    try {
+      colors = loadThemeColors(file, (f) => fs.readFileSync(f, 'utf8'));
+    } catch {
+      // Unreadable theme file: fall back to VS Code's defaults.
+    }
+  }
+  return terminalBackground(applyCustomizations(colors, workbench.get('colorCustomizations'), name), kind);
+}
+
+function findThemeFile(name: string): string | undefined {
+  for (const extension of vscode.extensions.all) {
+    const themes: unknown = extension.packageJSON?.contributes?.themes;
+    if (!Array.isArray(themes)) {
+      continue;
+    }
+    for (const theme of themes) {
+      if ((theme?.id === name || theme?.label === name) && typeof theme.path === 'string') {
+        return path.join(extension.extensionPath, theme.path);
+      }
+    }
+  }
+  return undefined;
 }
 
 function scriptPath(storageDir: string, shell: rc.SupportedShell): string {
