@@ -17,6 +17,8 @@ jobs:
     permissions:
       contents: write
       id-token: write
+    env:
+      OVSX_PAT: ${{ secrets.OPEN_VSX_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -32,9 +34,11 @@ jobs:
       - name: Publish to VS Code Marketplace
         run: npx vsce publish --oidc --packagePath terminal-tint.vsix
       - name: Publish to Open VSX
-        run: npx ovsx publish terminal-tint.vsix --pat "$OVSX_PAT"
-        env:
-          OVSX_PAT: ${{ secrets.OPEN_VSX_TOKEN }}
+        # Skipped until the OPEN_VSX_TOKEN secret exists.
+        if: env.OVSX_PAT != ''
+        run: |
+          npx ovsx create-namespace kkotelczuk --pat "$OVSX_PAT" || true  # first release only
+          npx ovsx publish terminal-tint.vsix --pat "$OVSX_PAT"
       - name: Attach .vsix to a GitHub release
         run: gh release create "$GITHUB_REF_NAME" terminal-tint.vsix --generate-notes
         env:
