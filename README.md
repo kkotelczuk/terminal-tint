@@ -27,7 +27,7 @@ Every new VS Code terminal gets its own subtle background tint, and its tab icon
 | Setting | Default | |
 |---|---|---|
 | `terminalTint.enabled` | `true` | Tint new terminals. When off, tinted terminals return to the theme background at their next prompt. |
-| `terminalTint.intensity` | `medium` | Strength of the accent layer: `subtle` (6%) or `medium` (10%). |
+| `terminalTint.intensity` | `medium` | Strength of the accent layer: `subtle` (3%) or `medium` (5%). |
 
 ## How it works
 

@@ -44,8 +44,8 @@ export const DEFAULT_FOREGROUND: Record<Kind, string> = {
  * nearly all of its contrast.
  */
 export const TINT: Record<Intensity, { alpha: number; keepLuminance: number }> = {
-  subtle: { alpha: 0.06, keepLuminance: 0.3 },
-  medium: { alpha: 0.1, keepLuminance: 0.3 },
+  subtle: { alpha: 0.03, keepLuminance: 0.3 },
+  medium: { alpha: 0.05, keepLuminance: 0.3 },
 };
 
 export function colorId(accent: Accent): string {

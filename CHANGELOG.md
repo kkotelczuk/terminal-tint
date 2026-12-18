@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1
+
+- Gentler tints: the accent layer is halved to 3% (`subtle`) / 5% (`medium`). Terminals in a split still differ slightly in hue, without standing out from the theme.
+
 ## 0.2.0
 
 - Tints are now a semi-transparent layer of the Bluloco accent over your current theme's terminal background (read from the theme file, including color customizations and automatic light/dark switching), instead of a fixed Bluloco background. Gentler by default: 6% (`subtle`) / 10% (`medium`).

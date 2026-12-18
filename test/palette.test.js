@@ -36,15 +36,18 @@ for (const kind of ['dark', 'light']) {
       test(`${label}: a gentle layer — visible but close to the theme background`, () => {
         for (const [i, tint] of tints.entries()) {
           const d = p.distance(tint, bg);
-          if (theme !== 'black') assert.ok(d >= 3, `${p.ACCENTS[i].name} invisible: ${d.toFixed(1)}`);
-          assert.ok(d <= 20, `${p.ACCENTS[i].name} too strong: ${d.toFixed(1)}`);
+          if (theme !== 'black') assert.ok(d >= (intensity === 'subtle' ? 1.5 : 2), `${p.ACCENTS[i].name} invisible: ${d.toFixed(1)}`);
+          assert.ok(d <= 12, `${p.ACCENTS[i].name} too strong: ${d.toFixed(1)}`);
         }
       });
     }
 
     test(`${theme}: medium is stronger than subtle`, () => {
       for (const a of p.ACCENTS) {
-        assert.ok(p.distance(p.tintBackground(a, kind, 'medium', bg), bg) > p.distance(p.tintBackground(a, kind, 'subtle', bg), bg), a.name);
+        const medium = p.distance(p.tintBackground(a, kind, 'medium', bg), bg);
+        const subtle = p.distance(p.tintBackground(a, kind, 'subtle', bg), bg);
+        // On pure black the 8-bit rounding can make both layers land on the same color.
+        assert.ok(theme === 'black' ? medium >= subtle : medium > subtle, a.name);
       }
     });
   }
@@ -57,7 +60,7 @@ test('neighbouring colors (assigned one after another) differ', () => {
       const tints = p.ACCENTS.map((a) => p.tintBackground(a, kind, 'medium', bg));
       for (let i = 0; i < tints.length; i++) {
         const next = (i + 1) % tints.length;
-        assert.ok(p.distance(tints[i], tints[next]) >= 6, `${theme}: ${p.ACCENTS[i].name} -> ${p.ACCENTS[next].name}`);
+        assert.ok(p.distance(tints[i], tints[next]) >= 5, `${theme}: ${p.ACCENTS[i].name} -> ${p.ACCENTS[next].name}`);
       }
     }
   }

@@ -2,7 +2,7 @@
   "name": "terminal-tint",
   "displayName": "Terminal Tint",
   "description": "Gives every new terminal its own subtle tint — a semi-transparent Bluloco accent over your theme's background — and a matching tab icon color. Dark and light themes; text colors stay untouched.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "publisher": "kkotelczuk",
   "license": "MIT",
   "repository": {
@@ -70,8 +70,8 @@
             "medium"
           ],
           "enumDescriptions": [
-            "A 6% accent layer: noticeable when terminals sit side by side.",
-            "A 10% accent layer: you can tell terminals apart at a glance."
+            "A 3% accent layer: barely there, visible only side by side.",
+            "A 5% accent layer: terminals in a split are gently told apart."
           ],
           "default": "medium",
           "description": "How strongly the background is tinted."
